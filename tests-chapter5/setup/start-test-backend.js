@@ -3,7 +3,10 @@ const path = require('path')
 const { MongoMemoryServer } = require('mongodb-memory-server')
 
 const start = async () => {
-  const mongoServer = await MongoMemoryServer.create()
+  
+  const mongoServer = await MongoMemoryServer.create({
+  instance: { launchTimeout: 60000 },
+})
   const uri = mongoServer.getUri()
 
   const backendDir = path.resolve(__dirname, '../../library-backend')

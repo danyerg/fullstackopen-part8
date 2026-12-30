@@ -1,19 +1,31 @@
 import { useState } from 'react'
-import { useMutation } from '@apollo/client/react'
+import { useMutation, useApolloClient } from '@apollo/client/react'
 import { ADD_BOOK, ALL_BOOKS, ALL_AUTHORS } from '../queries'
 
-const NewBook = ({ show }) => {
+const NewBook = ({ show, setError }) => {
   const [title, setTitle] = useState('')
   const [author, setAuthor] = useState('')
   const [published, setPublished] = useState('')
   const [genre, setGenre] = useState('')
+  const [genres, setGenres] = useState([])
+
+  const client = useApolloClient()
 
   const [addBook] = useMutation(ADD_BOOK, {
     refetchQueries: [{ query: ALL_BOOKS }, { query: ALL_AUTHORS }],
+    onCompleted: () => {
+      client.refetchQueries({ include: ['allBooks'] })
+    },
+    onError: (error) => setError && setError(error.message),
   })
 
   if (!show) {
     return null
+  }
+
+  const addGenre = () => {
+    setGenres(genres.concat(genre))
+    setGenre('')
   }
 
   const submit = (event) => {
@@ -24,14 +36,14 @@ const NewBook = ({ show }) => {
         title,
         author,
         published: Number(published),
-        genres: genre.split(',').map((g) => g.trim()).filter(Boolean),
+        genres,
       },
     })
 
     setTitle('')
     setAuthor('')
     setPublished('')
-    setGenre('')
+    setGenres([])
   }
 
   return (
@@ -74,7 +86,9 @@ const NewBook = ({ show }) => {
             />
           </label>
         </div>
-        <button type="submit">add book</button>
+        <button type="button" onClick={addGenre}>add genre</button>
+        <div>genres: {genres.join(', ')}</div>
+        <button type="submit">create book</button>
       </form>
     </div>
   )
